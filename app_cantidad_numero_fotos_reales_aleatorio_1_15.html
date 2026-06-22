@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cantidad y Número</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:8px;
+  min-height:100vh;
+  background:#fff7c7;
+  font-family:Arial,Helvetica,sans-serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.app{
+  width:100%;
+  max-width:760px;
+  min-height:97vh;
+  background:#fff;
+  border:5px solid #111;
+  border-radius:28px;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.quantity{
+  flex:1;
+  border:5px solid #111;
+  border-radius:26px;
+  background:#fff;
+  padding:14px;
+  display:grid;
+  align-items:center;
+  justify-items:center;
+  gap:10px;
+}
+.quantity.count-1,.quantity.count-2,.quantity.count-3,.quantity.count-4,.quantity.count-5,.quantity.count-6{
+  grid-template-columns:repeat(3,1fr);
+}
+.quantity.count-7,.quantity.count-8,.quantity.count-9,.quantity.count-10{
+  grid-template-columns:repeat(4,1fr);
+}
+.quantity.count-11,.quantity.count-12,.quantity.count-13,.quantity.count-14,.quantity.count-15{
+  grid-template-columns:repeat(5,1fr);
+}
+.photo-item{
+  width:100%;
+  max-width:125px;
+  aspect-ratio:1/1;
+  object-fit:cover;
+  border:4px solid #111;
+  border-radius:20px;
+  background:#f2f2f2;
+}
+.numbers{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+.num-btn{
+  min-height:150px;
+  border:5px solid #111;
+  border-radius:26px;
+  background:#fff;
+  font-size:clamp(5rem,18vw,8rem);
+  font-weight:900;
+  cursor:pointer;
+}
+.num-btn.correct{
+  border-color:#138000;
+  background:#eaffea;
+}
+.num-btn.wrong{
+  border-color:#b45f00;
+  background:#fff0dc;
+}
+#message{
+  min-height:58px;
+  margin:0;
+  font-size:2rem;
+  font-weight:900;
+  color:#138000;
+}
+.smile{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%) scale(0);
+  font-size:9rem;
+  background:white;
+  border:8px solid #138000;
+  border-radius:50%;
+  padding:28px;
+  opacity:0;
+  transition:all .18s ease;
+  z-index:10;
+}
+.smile.show{
+  opacity:1;
+  transform:translate(-50%,-50%) scale(1);
+}
+@media(max-width:540px){
+  .app{min-height:98vh;padding:10px;border-radius:22px;gap:12px}
+  .quantity{border-width:4px;border-radius:20px;padding:8px;gap:6px}
+  .photo-item{max-width:78px;border-width:3px;border-radius:14px}
+  .numbers{gap:10px}
+  .num-btn{min-height:120px;border-width:4px;border-radius:20px}
+  #message{font-size:1.6rem;min-height:50px}
+  .smile{font-size:6.5rem;padding:20px}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="quantity" id="quantity"></section>
+  <section class="numbers" id="numbers"></section>
+  <p id="message" aria-live="polite"></p>
+  <div id="smile" class="smile">😊</div>
+</main>
+
+<script>
+const activities = [{"number": 1, "wrong": 2, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Cat03.jpg?width=300", "name": "GATOS"}, {"number": 2, "wrong": 3, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Red_Apple.jpg?width=300", "name": "MANZANAS"}, {"number": 3, "wrong": 5, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Soccer_ball.svg?width=300", "name": "PELOTAS"}, {"number": 4, "wrong": 5, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Strawberry_BNC.jpg?width=300", "name": "FRESAS"}, {"number": 5, "wrong": 6, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Dice.jpg?width=300", "name": "DADOS"}, {"number": 6, "wrong": 8, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Cat03.jpg?width=300", "name": "GATOS"}, {"number": 7, "wrong": 8, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Red_Apple.jpg?width=300", "name": "MANZANAS"}, {"number": 8, "wrong": 9, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Soccer_ball.svg?width=300", "name": "PELOTAS"}, {"number": 9, "wrong": 11, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Strawberry_BNC.jpg?width=300", "name": "FRESAS"}, {"number": 10, "wrong": 11, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Dice.jpg?width=300", "name": "DADOS"}, {"number": 11, "wrong": 12, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Cat03.jpg?width=300", "name": "GATOS"}, {"number": 12, "wrong": 14, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Red_Apple.jpg?width=300", "name": "MANZANAS"}, {"number": 13, "wrong": 14, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Soccer_ball.svg?width=300", "name": "PELOTAS"}, {"number": 14, "wrong": 15, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Strawberry_BNC.jpg?width=300", "name": "FRESAS"}, {"number": 15, "wrong": 14, "photo": "https://commons.wikimedia.org/wiki/Special:FilePath/Dice.jpg?width=300", "name": "DADOS"}];
+
+let deck = [];
+let index = 0;
+
+const quantityBox = document.getElementById("quantity");
+const numbersBox = document.getElementById("numbers");
+const messageEl = document.getElementById("message");
+const smileEl = document.getElementById("smile");
+
+function shuffle(array){
+  return array
+    .map(item => ({ item, sort: Math.random() }))
+    .sort((a, b) => a.sort - b.sort)
+    .map(x => x.item);
+}
+
+function createDeck(){
+  deck = shuffle([...activities]);
+  index = 0;
+}
+
+function randomWrongNumber(correct){
+  let wrong = correct;
+  while(wrong === correct){
+    wrong = Math.floor(Math.random() * 15) + 1;
+  }
+  return wrong;
+}
+
+function fallbackPhoto(label){
+  const svg = `
+  <svg xmlns="http://www.w3.org/2000/svg" width="300" height="300">
+    <rect width="100%" height="100%" fill="#ffffff"/>
+    <rect x="10" y="10" width="280" height="280" rx="25" fill="#fff8cf" stroke="#111" stroke-width="8"/>
+    <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle"
+      font-family="Arial" font-size="38" font-weight="900">${label}</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
+function load(){
+  if(deck.length === 0 || index >= deck.length){
+    createDeck();
+  }
+
+  const current = deck[index];
+  const wrongNumber = randomWrongNumber(current.number);
+
+  quantityBox.innerHTML = "";
+  quantityBox.className = "quantity count-" + current.number;
+
+  messageEl.textContent = "";
+  smileEl.classList.remove("show");
+
+  for(let i = 0; i < current.number; i++){
+    const img = document.createElement("img");
+    img.className = "photo-item";
+    img.src = current.photo;
+    img.alt = "";
+    img.onerror = function(){
+      this.onerror = null;
+      this.src = fallbackPhoto(current.name);
+    };
+    quantityBox.appendChild(img);
+  }
+
+  const options = shuffle([
+    {value: current.number, correct: true},
+    {value: wrongNumber, correct: false}
+  ]);
+
+  numbersBox.innerHTML = "";
+
+  options.forEach(option => {
+    const btn = document.createElement("button");
+    btn.className = "num-btn";
+    btn.textContent = option.value;
+
+    btn.onclick = () => {
+      if(option.correct){
+        btn.classList.add("correct");
+        messageEl.textContent = "¡MUY BIEN!";
+        smileEl.classList.add("show");
+        playSuccessSound();
+        setTimeout(() => {
+          index++;
+          if(index >= deck.length){
+            showChampion();
+          } else {
+            load();
+          }
+        }, 1100);
+      } else {
+        btn.classList.add("wrong");
+        setTimeout(() => btn.classList.remove("wrong"), 650);
+      }
+    };
+
+    numbersBox.appendChild(btn);
+  });
+}
+
+function showChampion(){
+  quantityBox.innerHTML = "";
+  quantityBox.className = "quantity";
+  const trophy = document.createElement("div");
+  trophy.style.fontSize = "clamp(5rem, 22vw, 10rem)";
+  trophy.style.fontWeight = "900";
+  trophy.innerHTML = "🏆<br>😊😊😊";
+  quantityBox.appendChild(trophy);
+
+  numbersBox.innerHTML = "";
+  messageEl.textContent = "¡CAMPEÓN!";
+  smileEl.classList.add("show");
+
+  setTimeout(() => {
+    createDeck();
+    load();
+  }, 2200);
+}
+
+function playSuccessSound(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.setValueAtTime(650, ctx.currentTime);
+    osc.frequency.setValueAtTime(850, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.32);
+  }catch(e){}
+}
+
+createDeck();
+load();
+</script>
+</body>
+</html>
